@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mobile Legends Tournament — Registration</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7c3aed;--muted:#9aa4b2;--glass:rgba(255,255,255,0.03)}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,#071026 0%, #071827 60%);color:#e6eef8}
+    .wrap{max-width:920px;margin:28px auto;padding:20px}
+    .header{display:flex;gap:20px;align-items:center}
+    .logo{width:86px;height:86px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#1e90ff);display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,0.6)}
+    .title{font-size:20px}
+    .card{background:var(--card);border-radius:14px;padding:18px;margin-top:18px;box-shadow:0 8px 32px rgba(0,0,0,0.6)}
+    label{display:block;margin-bottom:8px;font-size:13px;color:var(--muted)}
+    input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#1e90ff);cursor:pointer;border:none;color:white;font-weight:600}
+    .muted{color:var(--muted);font-size:13px}
+    .flex{display:flex;gap:10px;align-items:center}
+    .right{margin-left:auto}
+    .small{font-size:13px}
+    .submissions{margin-top:14px}
+    table{width:100%;border-collapse:collapse;color:inherit}
+    th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left;font-size:13px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .note{font-size:13px;color:var(--muted);margin-top:8px}
+    .settings{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;margin-top:12px}
+    .logo-text{font-size:14px;font-weight:700}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}.right{margin-left:0}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="logo">ML</div>
+      <div>
+        <div class="logo-text">Mobile Legends — Tournament Registration</div>
+        <div class="muted">Scan the QR at the venue to register or open this page on your phone</div>
+      </div>
+      <div class="right">
+        <div class="controls">
+          <button id="btn-settings" class="btn">Admin Settings</button>
+          <button id="btn-download" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06);">Download CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="mainCard">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0">Register</h2>
+          <div class="muted small">Fill the form below to join the tournament</div>
+        </div>
+        <div class="muted small">Submissions stored locally & optionally sent to a webhook</div>
+      </div>
+
+      <form id="regForm" style="margin-top:14px">
+        <div class="grid">
+          <div>
+            <label for="playerName">Player name</label>
+            <input id="playerName" name="playerName" type="text" placeholder="Your full name" required />
+          </div>
+          <div>
+            <label for="mlId">ML Username / ID</label>
+            <input id="mlId" name="mlId" type="text" placeholder="In-game name or ID" required />
+          </div>
+          <div>
+            <label for="teamName">Team name</label>
+            <input id="teamName" name="teamName" type="text" placeholder="Team name (or solo)" />
+          </div>
+          <div>
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" placeholder="+976 99X-XXXXXX" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="role">Role (optional)</label>
+          <select id="role" name="role">
+            <option value="">Select role</option>
+            <option>Captain</option>
+            <option>Member</option>
+            <option>Substitute</option>
+          </select>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" name="notes" rows="3" placeholder="Additional info (availability, rank, etc)"></textarea>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+          <button type="submit" class="btn">Submit registration</button>
+          <div id="status" class="muted small"> </div>
+        </div>
+      </form>
+
+      <div class="submissions">
+        <h3 style="margin:0 0 8px 0">Submissions</h3>
+        <div class="note">(Visible only to admins on this page. Submissions are saved in your browser local storage unless you add a webhook URL in settings.)</div>
+        <div id="subTableWrap" style="margin-top:8px"></div>
+      </div>
+
+      <div id="settingsPanel" class="settings" style="display:none">
+        <h4 style="margin:0 0 8px 0">Admin settings</h4>
+        <div class="muted small">Customize page title, description and (optional) webhook to receive submissions server-side.</div>
+        <div style="margin-top:10px">
+          <label>Page title</label>
+          <input id="settingTitle" type="text" />
+        </div>
+        <div style="margin-top:8px">
+          <label>Page subtitle / description</label>
+          <input id="settingSubtitle" type="text" />
+        </div>
+        <div style="margin-top:8px">
+          <label>Webhook URL (optional)</label>
+          <input id="settingWebhook" type="text" placeholder="https://script.google.com/macros/s/XXXX/exec" />
+        </div>
+        <div style="margin-top:8px">
+          <label>Admin passphrase (to view this admin panel)</label>
+          <input id="settingPass" type="text" placeholder="leave empty to disable" />
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button id="saveSettings" class="btn">Save settings</button>
+          <button id="clearAll" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06);">Clear stored submissions</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="text-align:center;margin-top:16px;color:var(--muted);font-size:13px">
+      Need to edit content later? Host this file on GitHub Pages or Netlify and you can change images/text by editing the file.
+    </div>
+  </div>
+
+<script>
+/*
+  How it works (quick):
+  - Submissions are saved to browser localStorage (key: ml_reg_submissions).
+  - Admin can set an optional webhook URL to POST each submission as JSON.
+  - Admin settings are saved locally (settings key: ml_reg_settings).
+  - Admin can download CSV of submissions.
+
+  If you want a Google Sheets backend, create a Google Apps Script web app that accepts POST and writes to a sheet.
+  Paste that script's URL as the webhook.
+*/
+
+const LS_KEY = 'ml_reg_submissions';
+const LS_SETTINGS = 'ml_reg_settings';
+
+function loadSettings(){
+  const raw = localStorage.getItem(LS_SETTINGS);
+  return raw? JSON.parse(raw):{title:'Mobile Legends — Tournament Registration', subtitle:'Scan the QR to register', webhook:'', passphrase:''};
+}
+function saveSettings(s){ localStorage.setItem(LS_SETTINGS, JSON.stringify(s)); }
+
+function loadSubs(){ const raw = localStorage.getItem(LS_KEY); return raw? JSON.parse(raw):[] }
+function saveSubs(arr){ localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+
+function renderSubs(){
+  const subs = loadSubs();
+  const wrap = document.getElementById('subTableWrap');
+  if(subs.length===0){ wrap.innerHTML = '<div class="muted">No submissions yet</div>'; return; }
+  let html = '<table><thead><tr><th>#</th><th>Player</th><th>ML ID</th><th>Team</th><th>Phone</th><th>Role</th><th>Notes</th><th>Time</th></tr></thead><tbody>';
+  subs.slice().reverse().forEach((s,i)=>{
+    const idx = subs.length - i;
+    html += `<tr><td>${idx}</td><td>${escapeHtml(s.playerName||'')}</td><td>${escapeHtml(s.mlId||'')}</td><td>${escapeHtml(s.teamName||'')}</td><td>${escapeHtml(s.phone||'')}</td><td>${escapeHtml(s.role||'')}</td><td>${escapeHtml(s.notes||'')}</td><td>${new Date(s.time).toLocaleString()}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+function escapeHtml(str){ return String(str).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]; }); }
+
+function downloadCSV(){
+  const subs = loadSubs();
+  if(subs.length===0){ alert('No submissions to download'); return; }
+  const headers = ['playerName','mlId','teamName','phone','role','notes','time'];
+  const rows = subs.map(s => headers.map(h => '"'+String(s[h]||'').replace(/"/g,'""')+'"').join(','));
+  const csv = headers.join(',') + '\n' + rows.join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'ml_reg_submissions.csv'; a.click(); URL.revokeObjectURL(url);
+}
+
+// form handling
+const form = document.getElementById('regForm');
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const data = {
+    playerName: form.playerName.value.trim(),
+    mlId: form.mlId.value.trim(),
+    teamName: form.teamName.value.trim(),
+    phone: form.phone.value.trim(),
+    role: form.role.value,
+    notes: form.notes.value.trim(),
+    time: new Date().toISOString()
+  };
+  // basic validation
+  if(!data.playerName || !data.mlId){ alert('Please provide name and ML ID'); return; }
+
+  // save locally
+  const subs = loadSubs(); subs.push(data); saveSubs(subs); renderSubs();
+
+  // optionally POST to webhook
+  const settings = loadSettings();
+  if(settings.webhook){
+    try{
+      const res = await fetch(settings.webhook, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      console.log('webhook response',res.status);
+    }catch(err){ console.warn('webhook error',err); }
+  }
+
+  // show status
+  const st = document.getElementById('status'); st.textContent = 'Registered ✓'; setTimeout(()=>st.textContent=' ',3000);
+  form.reset();
+});
+
+// admin settings behaviour
+const btnSettings = document.getElementById('btn-settings');
+const settingsPanel = document.getElementById('settingsPanel');
+const settingTitle = document.getElementById('settingTitle');
+const settingSubtitle = document.getElementById('settingSubtitle');
+const settingWebhook = document.getElementById('settingWebhook');
+const settingPass = document.getElementById('settingPass');
+const saveSettingsBtn = document.getElementById('saveSettings');
+const clearAllBtn = document.getElementById('clearAll');
+
+btnSettings.addEventListener('click', ()=>{
+  const s = loadSettings();
+  // if passphrase set, prompt
+  if(s.passphrase){
+    const attempt = prompt('Enter admin passphrase');
+    if(attempt!==s.passphrase) { alert('Wrong passphrase'); return; }
+  }
+  settingTitle.value = s.title || '';
+  settingSubtitle.value = s.subtitle || '';
+  settingWebhook.value = s.webhook || '';
+  settingPass.value = s.passphrase || '';
+  settingsPanel.style.display = 'block';
+});
+
+saveSettingsBtn.addEventListener('click', ()=>{
+  const newS = {title: settingTitle.value || 'Mobile Legends — Tournament Registration', subtitle: settingSubtitle.value || '', webhook: settingWebhook.value || '', passphrase: settingPass.value || ''};
+  saveSettings(newS);
+  settingsPanel.style.display = 'none';
+  alert('Settings saved locally. To make these changes public, upload this file to your host (GitHub Pages/Netlify) or share the file.)');
+});
+
+clearAllBtn.addEventListener('click', ()=>{
+  if(confirm('Clear ALL stored submissions in this browser? This cannot be undone.')){ localStorage.removeItem(LS_KEY); renderSubs(); }
+});
+
+// download button
+const btnDownload = document.getElementById('btn-download');
+btnDownload.addEventListener('click', downloadCSV);
+
+// initial render
+renderSubs();
+
+</script>
+</body>
+</html>
